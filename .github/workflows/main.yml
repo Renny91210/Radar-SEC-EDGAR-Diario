@@ -1,0 +1,35 @@
+name: Radar SEC EDGAR Diario
+
+on:
+  schedule:
+    # Lunes a viernes a las 22:30 UTC (19:30 Montevideo)
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch: # Permite ejecutarlo manualmente con un clic desde GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  ejecutar-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar script SEC EDGAR
+        run: python radar_sec.py
+
+      - name: Guardar CSV actualizados en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add *.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática SEC EDGAR" && git push)
