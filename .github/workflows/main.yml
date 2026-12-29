@@ -24,12 +24,14 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
-      - name: Ejecutar script SEC EDGAR
-        run: python radar_sec.py
+      - name: Ejecutar scripts SEC EDGAR y UCITS
+        run: |
+          python radar_sec.py
+          python ucits_tracker.py
 
-      - name: Guardar CSV actualizados en el repositorio
+      - name: Guardar archivos actualizados en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add *.csv
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática SEC EDGAR" && git push)
+          git add *.csv *.md
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática SEC EDGAR y UCITS" && git push)
